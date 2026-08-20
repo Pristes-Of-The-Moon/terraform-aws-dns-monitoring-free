@@ -1,0 +1,30 @@
+name: ClusterFuzzLite cron tasks
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # daily
+
+permissions:
+  contents: read
+
+jobs:
+  Prune:
+    permissions:
+      contents: read
+      security-events: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build fuzzers
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1
+        with:
+          language: go
+
+      - name: Prune corpus
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          mode: prune
+          fuzz-seconds: 600
+          output-sarif: true
